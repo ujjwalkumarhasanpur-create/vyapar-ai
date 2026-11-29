@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>किसान और व्यापार - वॉइस सहायक</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+        header {
+            background-color: #1b5e20;
+            color: white;
+            text-align: center;
+            padding: 18px 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        header p {
+            margin: 5px 0 0;
+            font-size: 13px;
+            color: #c8e6c9;
+        }
+        .tabs {
+            display: flex;
+            background: #2e7d32;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            background: none;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 4px solid transparent;
+        }
+        .tab-btn.active {
+            border-bottom: 4px solid #ffeb3b;
+            background-color: #1b5e20;
+        }
+        .container {
+            padding: 15px;
+            max-width: 600px;
+            margin: auto;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .mic-box {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .mic-btn {
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 80px;
+            height: 80px;
+            font-size: 32px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(211, 47, 47, 0.4);
+            transition: transform 0.2s;
+        }
+        .mic-btn:active {
+            transform: scale(0.95);
+        }
+        .mic-btn.listening {
+            background-color: #388e3c;
+            animation: pulse 1.2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(56, 142, 60, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(56, 142, 60, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(56, 142, 60, 0); }
+        }
+        .status-text {
+            margin-top: 12px;
+            font-size: 15px;
+            color: #555;
+            font-weight: bold;
+        }
+        .hint {
+            font-size: 13px;
+            color: #777;
+            margin-top: 8px;
+            background: #f9fbe7;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px dashed #cddc39;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+        .record-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding: 10px 0;
+        }
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        .delete-btn {
+            background: #ff5252;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .response-box {
+            background: #e8f5e9;
+            border-left: 5px solid #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.5;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌾 किसान और व्यापार 🏪</h1>
+    <p>बोलकर हिसाब रखें और खेती की जानकारी पाएं</p>
+</header>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dukan')">🏪 दुकानदार हिसाब</button>
+    <button class="tab-btn" onclick="switchTab('kisan')">🌾 किसान सहायक</button>
+</div>
+
+<div class="container">
+    <!-- दुकानदार सेक्शन -->
+    <div id="dukan" class="section active">
+        <div class="mic-box">
+            <button id="mic-dukan" class="mic-btn" onclick="startVoice('dukan')">🎤</button>
+            <div id="status-dukan" class="status-text">बोलने के लिए माइक दबाएं</div>
+            <div class="hint">उदाहरण बोलें: "रमेश के नाम 500 रुपये खाद के लिखो" या "200 रुपये की बिक्री लिखो"</div>
+        </div>
+
+        <div class="card">
+            <h3 style="margin-top:0;">📒 आज का खाता / स्टॉक रजिस्टर</h3>
+            <div id="records-list">
+                <p style="color:#888; text-align:center;">अभी कोई हिसाब दर्ज नहीं है।</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- किसान सेक्शन -->
+    <div id="kisan" class="section">
+        <div class="mic-box">
+            <button id="mic-kisan" class="mic-btn" onclick="startVoice('kisan')">🎤</button>
+            <div id="status-kisan" class="status-text">सवाल पूछने के लिए माइक दबाएं</div>
+            <div class="hint">उदाहरण पूछें: "आज मंडी भाव क्या है?", "मौसम कैसा रहेगा?", या "सरकारी योजना बताओ"</div>
+        </div>
+
+        <div id="kisan-response" class="response-box" style="display:none;"></div>
+    </div>
+</div>
+
+<script>
+    // टैब बदलने का फंक्शन
+    function switchTab(tabName) {
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    // लोकल स्टोरेज से डेटा लोड करना
+    let records = JSON.parse(localStorage.getItem('dukanRecords')) || [];
+    renderRecords();
+
+    // बोलकर सुनाने (Text-to-Speech) का फंक्शन
+    function speakText(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            let speech = new SpeechSynthesisUtterance(text);
+            speech.lang = 'hi-IN';
+            speech.rate = 0.95;
+            window.speechSynthesis.speak(speech);
+        }
+    }
+
+    // वॉइस रिकग्निशन सेटअप
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function startVoice(mode) {
+        if (!SpeechRecognition) {
+            alert("माफ़ करें, आपका ब्राउज़र वॉइस फीचर सपोर्ट नहीं करता। कृपया Google Chrome का उपयोग करें।");
+            return;
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'hi-IN'; // हिंदी भाषा सेट
+        recognition.interimResults = false;
+
+        const micBtn = document.getElementById(`mic-${mode}`);
+        const statusText = document.getElementById(`status-${mode}`);
+
+        recognition.onstart = () => {
+            micBtn.classList.add('listening');
+            statusText.innerText = "सुन रहा हूँ... कृपया बोलें";
+        };
+
+        recognition.onresult = (event) => {
+            const transcript = event.results[0][0].transcript;
+            statusText.innerText = `आपने कहा: "${transcript}"`;
+
+            if (mode === 'dukan') {
+                addDukanRecord(transcript);
+            } else {
+                handleKisanQuery(transcript);
+            }
+        };
+
+        recognition.onerror = () => {
+            micBtn.classList.remove('listening');
+            statusText.innerText = "आवाज़ साफ नहीं आई, कृपया फिर से प्रयास करें।";
+        };
+
+        recognition.onend = () => {
+            micBtn.classList.remove('listening');
+        };
+
+        recognition.start();
+    }
+
+    // दुकानदार का हिसाब जोड़ना
+    function addDukanRecord(text) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('hi-IN', { hour: '2-digit', minute: '2-digit' });
+        const dateStr = now.toLocaleDateString('hi-IN');
+
+        records.unshift({ text: text, time: `${dateStr} (${timeStr})` });
+        localStorage.setItem('dukanRecords', JSON.stringify(records));
+        renderRecords();
+        speakText("हिसाब लिख लिया गया है: " + text);
+    }
+
+    // रिकॉर्ड स्क्रीन पर दिखाना
+    function renderRecords() {
+        const listDiv = document.getElementById('records-list');
+        if (records.length === 0) {
+            listDiv.innerHTML = '<p style="color:#888; text-align:center;">अभी कोई हिसाब दर्ज नहीं है।</p>';
+            return;
+        }
+
+        listDiv.innerHTML = '';
+        records.forEach((item, index) => {
+            listDiv.innerHTML += `
+                <div class="record-item">
+                    <div>
+                        <strong style="font-size:16px;">${item.text}</strong><br>
+                        <small style="color:#666;">🕒 ${item.time}</small>
+                    </div>
+                    <button class="delete-btn" onclick="deleteRecord(${index})">हटाएं</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteRecord(index) {
+        records.splice(index, 1);
+        localStorage.setItem('dukanRecords', JSON.stringify(records));
+        renderRecords();
+    }
+
+    // किसान के सवालों का जवाब देना
+    function handleKisanQuery(query) {
+        const resBox = document.getElementById('kisan-response');
+        resBox.style.display = 'block';
+        let reply = "";
+
+        if (query.includes("मंडी") || query.includes("भाव") || query.includes("गेहूं") || query.includes("धान")) {
+            reply = "📊 <strong>आज का ताज़ा मंडी भाव:</strong><br>• गेहूं: ₹2,350 प्रति क्विंटल<br>• धान: ₹2,280 प्रति क्विंटल<br>• मक्का: ₹2,100 प्रति क्विंटल<br>• सरसों: ₹5,450 प्रति क्विंटल";
+        } else if (query.includes("मौसम") || query.includes("बारिश") || query.includes("तापमान")) {
